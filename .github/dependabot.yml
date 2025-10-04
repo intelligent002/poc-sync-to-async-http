@@ -1,0 +1,29 @@
+version: 2
+updates:
+  # ---------- Service Rest module ----------
+  - package-ecosystem: "gomod"
+    directory: "/rest"
+    schedule:
+      interval: "daily"
+    commit-message:
+      prefix: "deps(rest)"
+    labels:
+      - "dependencies"
+    open-pull-requests-limit: 10
+
+  # ---------- Service Worker module ----------
+  - package-ecosystem: "gomod"
+    directory: "/worker"
+    schedule:
+      interval: "daily"
+    commit-message:
+      prefix: "deps(worker)"
+    labels:
+      - "dependencies"
+    open-pull-requests-limit: 10
+
+  # (Optional) GitHub Actions workflow updates
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"

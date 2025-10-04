@@ -1,0 +1,33 @@
+name: Dependabot Auto-Merge
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Decide whether to merge
+        id: filter
+        run: |
+          # Check PR labels — Dependabot always adds version-update:semver-xxx
+          labels="$(echo '${{ toJson(github.event.pull_request.labels) }}' | jq -r '.[].name')"
+          echo "Labels: $labels"
+          if echo "$labels" | grep -qE 'version-update:semver-(patch|minor)'; then
+            echo "merge=true" >> $GITHUB_OUTPUT
+          else
+            echo "merge=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Enable auto-merge
+        if: steps.filter.outputs.merge == 'true'
+        run: gh pr merge "$PR_URL" --auto --merge
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
